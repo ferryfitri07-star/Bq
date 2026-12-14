@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumah Tahfizh Baitul Qur'an — Pencatatan Santri, Guru & Absensi</title>
+  <style>
+    :root {
+      --primary: #00A859;
+      --primary-dark: #007D42;
+      --primary-soft: #D9F5E6;
+      --secondary: #141414;
+      --bg: #F4F6F5;
+      --surface: #FFFFFF;
+      --muted: #5D6661;
+      --border: #DCE3DF;
+      --sakit: #D97706;
+      --izin: #2563EB;
+      --alpa: #DC2626;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--secondary);
+      padding-bottom: 84px;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--primary); font-weight: 600; }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #007D42, #00A859);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+    .hero h1 { margin: 4px 0; font-size: 24px; }
+    .hero p { margin: 4px 0; opacity: 0.94; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi .num { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 42px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: var(--surface); color: var(--secondary); border: 1px solid var(--border); }
+    .btn-danger { background: #FEE2E2; color: var(--alpa); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--secondary);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field { margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip.sakit.active { background: var(--sakit); border-color: var(--sakit); }
+    .chip.izin.active { background: var(--izin); border-color: var(--izin); }
+    .chip.alpa.active { background: var(--alpa); border-color: var(--alpa); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--primary); color: #fff; text-align: left; padding: 8px 10px; white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: #F9FBFA; }
+    .table-wrap { overflow-x: auto; }
+    .avatar {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0; overflow: hidden;
+      border: 2px solid rgba(0,168,89,0.3);
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px;
+      z-index: 60;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 58px;
+    }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary-dark); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 18px;
+      max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 18px;
+    }
+    .kop-surat {
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .stamp { font-size: 11px; color: var(--primary-dark); font-weight: 700; font-family: monospace; }
+    .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; text-align: center; }
+    .sig-box { background: var(--bg); border-radius: 10px; padding: 10px; font-size: 12px; }
+    .sig-line { margin: 38px auto 6px; width: 85%; border-bottom: 1px solid var(--secondary); }
+    .barcode-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 4px 8px; margin-top: 6px; display: inline-block; max-width: 100%;
+    }
+    .toast {
+      position: fixed; top: 68px; right: 16px; z-index: 120;
+      background: var(--secondary); color: #fff; padding: 10px 14px;
+      border-radius: 10px; font-size: 13px; display: none;
+    }
+    @media print {
+      header.topbar, .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      .card { border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row">
+    <svg width="40" height="40" viewBox="0 0 120 120" aria-label="Logo Rumah Tahfizh Baitul Qur'an">
+      <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#1E1B18" stroke-width="4"/>
+      <polygon points="44,41 56,41 46,56 36,51" fill="#1E1B18"/>
+      <polygon points="64,41 76,41 84,51 74,56" fill="#1E1B18"/>
+      <path d="M 18,31 Q 40,26 59,31 L 59,41 Q 40,36 18,40 Z" fill="#00A859" stroke="#1E1B18" stroke-width="2"/>
+      <path d="M 61,31 Q 80,26 102,31 L 102,40 Q 80,36 61,41 Z" fill="#00A859" stroke="#1E1B18" stroke-width="2"/>
+      <text x="60" y="70" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#1E1B18">Rumah Tahfizh</text>
+      <text x="60" y="85" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="#1E1B18">Baitul Qur'an</text>
+      <text x="60" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="7.2" fill="#1E1B18">Nagari Pitalah-Batipuah</text>
+      <text x="60" y="105" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" fill="#1E1B18">Tanah Datar</text>
+    </svg>
+    <div>
+      <div class="brand-title" id="topbarTitle">Rumah Tahfizh Baitul Qur'an</div>
+      <div class="brand-sub">Versi Web / HTML Offline &amp; Google Apps Script</div>
+    </div>
+  </div>
+  <button class="btn btn-outline btn-sm no-print" onclick="openSyncModal()">Sync Online</button>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main class="container">
+  <!-- HALAMAN 1: PROFIL LEMBAGA -->
+  <section id="page-profil" class="page active">
+    <div class="hero">
+      <svg width="86" height="86" viewBox="0 0 120 120" style="flex-shrink:0">
+        <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#1E1B18" stroke-width="4"/>
+        <polygon points="44,41 56,41 46,56 36,51" fill="#1E1B18"/>
+        <polygon points="64,41 76,41 84,51 74,56" fill="#1E1B18"/>
+        <path d="M 18,31 Q 40,26 59,31 L 59,41 Q 40,36 18,40 Z" fill="#00A859" stroke="#1E1B18" stroke-width="2"/>
+        <path d="M 61,31 Q 80,26 102,31 L 102,40 Q 80,36 61,41 Z" fill="#00A859" stroke="#1E1B18" stroke-width="2"/>
+        <text x="60" y="70" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#1E1B18">Rumah Tahfizh</text>
+        <text x="60" y="85" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="#1E1B18">Baitul Qur'an</text>
+        <text x="60" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="7.2" fill="#1E1B18">Nagari Pitalah-Batipuah</text>
+        <text x="60" y="105" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" fill="#1E1B18">Tanah Datar</text>
+      </svg>
+      <div style="flex:1; min-width:220px;">
+        <span class="badge">LEMBAGA PENDIDIKAN AL-QUR'AN</span>
+        <h1 id="pNama">Rumah Tahfizh Baitul Qur'an</h1>
+        <p id="pAlamat">Jorong Baringin, Nagari Pitalah, Kecamatan Batipuh, Kabupaten Tanah Datar, Provinsi Sumatera Barat</p>
+        <p style="font-size:12px;">Pimpinan: <strong id="pPimpinan"></strong> • WA: <strong id="pTelp"></strong></p>
+      </div>
+      <button class="btn btn-outline no-print" onclick="openProfileModal()">Edit Profil</button>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="kpi"><div class="num" id="kpiSantri">0</div><div class="lbl">Santri Aktif</div></div>
+      <div class="kpi"><div class="num" id="kpiGuru">0</div><div class="lbl">Guru Pengajar</div></div>
+      <div class="kpi"><div class="num">8</div><div class="lbl">Tingkatan Halaqah</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--primary);">Moto, Visi &amp; Misi</h3>
+        <p><strong>Moto:</strong> <em id="pMoto"></em></p>
+        <p><strong>Visi:</strong> <span id="pVisi"></span></p>
+        <p style="margin-bottom:0;"><strong>Misi:</strong><br/><span id="pMisi" style="white-space:pre-line;"></span></p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <h3 style="margin-top:0;">QR Code Profil Lembaga</h3>
+        <canvas id="profilQrCanvas" width="164" height="164" style="border:1px solid var(--border);border-radius:12px;padding:6px;background:#fff;"></canvas>
+        <p style="font-size:12px;color:var(--muted);">Identitas resmi Rumah Tahfizh Baitul Qur'an</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: DASHBOARD & DATA SANTRI/GURU -->
+  <section id="page-dashboard" class="page">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <input id="searchInput" type="search" placeholder="Cari nama, NIS/NIG, wali, halaqah, tanggal lahir..." style="flex:1;min-width:220px;" oninput="renderDashboard()"/>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="openSantriModal()">+ Tambah Santri</button>
+          <button class="btn btn-outline" onclick="openGuruModal()">+ Tambah Guru</button>
+        </div>
+      </div>
+      <div class="chips" id="dashHalaqahChips"></div>
+      <div class="chips">
+        <button class="chip active" id="tabBtnSantri" onclick="setDashTab('santri')">Data Santri</button>
+        <button class="chip" id="tabBtnGuru" onclick="setDashTab('guru')">Data Guru</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--primary);font-size:15px;">Link Formulir Data Santri &amp; Guru</h3>
+        <button class="btn btn-outline btn-sm" onclick="saveFormLinksHtml()">Simpan Link</button>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin:0;">
+          <label>Link Formulir Data Santri</label>
+          <div style="display:flex;gap:6px;">
+            <input id="htmlFormSantriUrl" placeholder="Tempel link formulir santri (https://...)"/>
+            <button class="btn btn-primary btn-sm" onclick="openFormLinkHtml('santri')">Buka</button>
+            <button class="btn btn-outline btn-sm" onclick="copyFormLinkHtml('santri')">Salin</button>
+          </div>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Link Formulir Data Guru</label>
+          <div style="display:flex;gap:6px;">
+            <input id="htmlFormGuruUrl" placeholder="Tempel link formulir guru (https://...)"/>
+            <button class="btn btn-primary btn-sm" onclick="openFormLinkHtml('guru')">Buka</button>
+            <button class="btn btn-outline btn-sm" onclick="copyFormLinkHtml('guru')">Salin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="dashListContainer" class="grid-2"></div>
+  </section>
+
+  <!-- HALAMAN 3: SHEET TERPADU & REKAP BULANAN -->
+  <section id="page-sheet" class="page">
+    <div class="card">
+      <div class="kop-surat" id="sheetKop"></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div class="stamp" id="sheetTimestamp"></div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak / Simpan PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="exportSheetCsv()">Ekspor Excel / CSV (.csv)</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--primary);">A. Data Guru Pengajar</h3>
+      <div class="table-wrap" id="sheetGuruTable"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--primary);">B. Data Santri Terpadu</h3>
+      <div class="table-wrap" id="sheetSantriTable"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;color:var(--primary);">C. Rekap Bulanan per Halaqah</h3>
+        <select id="recapHalaqahSelect" style="max-width:260px;" onchange="renderSheetPage()"></select>
+      </div>
+      <div class="table-wrap" id="sheetRecapTable" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4: ABSENSI HARIAN & EVALUASI -->
+  <section id="page-absensi" class="page">
+    <div class="card">
+      <label>Pilih Tingkatan Halaqah (8 Tingkatan):</label>
+      <div class="chips" id="absensiHalaqahChips"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+        <div style="flex:1;min-width:200px;">
+          <label>Verifikasi Barcode Tanggal Lahir / NIG Guru:</label>
+          <input id="guruBarcodeInput" placeholder="Contoh: 14-05-1990 atau BQ-G-001" />
+        </div>
+        <button class="btn btn-primary" onclick="verifyGuruCode()">Verifikasi Guru</button>
+        <button class="btn btn-outline" onclick="openGuruPickerModal()">Pilih Guru</button>
+      </div>
+    </div>
+
+    <div id="activeGuruCard" class="card"></div>
+    <div id="absensiSantriList"></div>
+  </section>
+
+  <!-- HALAMAN 5: RAPOR INDIVIDUAL SANTRI -->
+  <section id="page-rapor" class="page">
+    <div class="card no-print">
+      <div class="grid-2">
+        <div class="field">
+          <label>Pilih Santri</label>
+          <select id="raporSantriSelect" onchange="renderRapor()"></select>
+        </div>
+        <div class="field">
+          <label>Periode Akumulasi</label>
+          <select id="raporPeriodSelect" onchange="renderRapor()">
+            <option value="1">Bulanan (1 Bulan)</option>
+            <option value="6">Semester (6 Bulan)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF Rapor</button>
+        <button class="btn btn-outline" onclick="exportRaporCsv()">Ekspor Rapor (.csv)</button>
+      </div>
+    </div>
+    <div id="raporDocument"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav no-print">
+  <button class="nav-item active" onclick="goPage('profil', this)"><span>&#127968;</span>Profil</button>
+  <button class="nav-item" onclick="goPage('dashboard', this)"><span>&#128203;</span>Data</button>
+  <button class="nav-item" onclick="goPage('sheet', this)"><span>&#128196;</span>Sheet</button>
+  <button class="nav-item" onclick="goPage('absensi', this)"><span>&#9989;</span>Absensi</button>
+  <button class="nav-item" onclick="goPage('rapor', this)"><span>&#127891;</span>Rapor</button>
+</nav>
+
+<!-- MODAL EDIT PROFIL -->
+<div id="modalProfil" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;">Edit Profil Lembaga</h3>
+    <div class="field"><label>Nama Lembaga</label><input id="epNama"/></div>
+    <div class="field"><label>Alamat Lengkap</label><textarea id="epAlamat" rows="2"></textarea></div>
+    <div class="field"><label>Pimpinan</label><input id="epPimpinan"/></div>
+    <div class="field"><label>No. Telepon / WA</label><input id="epTelp"/></div>
+    <div class="field"><label>Moto</label><textarea id="epMoto" rows="2"></textarea></div>
+    <div class="field"><label>Visi</label><textarea id="epVisi" rows="2"></textarea></div>
+    <div class="field"><label>Misi</label><textarea id="epMisi" rows="3"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('modalProfil')">Batal</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT SANTRI -->
+<div id="modalSantri" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;" id="msTitle">Tambah Santri</h3>
+    <input type="hidden" id="msId"/>
+    <div class="field"><label>NIS</label><input id="msNis"/></div>
+    <div class="field"><label>Nama Lengkap</label><input id="msNama"/></div>
+    <div class="field"><label>Tanggal Lahir (dd-MM-yyyy) &rarr; Barcode</label><input id="msDob" placeholder="12-03-2014"/></div>
+    <div class="field"><label>Halaqah</label><select id="msHalaqah"></select></div>
+    <div class="field"><label>Nama Wali</label><input id="msWali"/></div>
+    <div class="field"><label>No. WA Wali</label><input id="msWa"/></div>
+    <div class="field"><label>Foto Diri (opsional)</label><input type="file" accept="image/*" id="msFoto"/></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('modalSantri')">Batal</button>
+      <button class="btn btn-primary" onclick="saveSantri()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT GURU -->
+<div id="modalGuru" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;" id="mgTitle">Tambah Guru</h3>
+    <input type="hidden" id="mgId"/>
+    <div class="field"><label>NIG</label><input id="mgNig"/></div>
+    <div class="field"><label>Nama Guru</label><input id="mgNama"/></div>
+    <div class="field"><label>Tanggal Lahir (dd-MM-yyyy) &rarr; Barcode</label><input id="mgDob" placeholder="14-05-1990"/></div>
+    <div class="field"><label>No. WA</label><input id="mgWa"/></div>
+    <div class="field"><label>Halaqah Utama</label><select id="mgHalaqah"></select></div>
+    <div class="field"><label>Foto Diri (opsional)</label><input type="file" accept="image/*" id="mgFoto"/></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('modalGuru')">Batal</button>
+      <button class="btn btn-primary" onclick="saveGuru()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PILIH GURU -->
+<div id="modalGuruPicker" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;">Pilih Guru Penanggung Jawab</h3>
+    <div id="guruPickerList"></div>
+    <button class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="closeModal('modalGuruPicker')">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL SYNC GOOGLE APPS SCRIPT & BACKUP JSON -->
+<div id="modalSync" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin-top:0;">Sinkronisasi Online &amp; Cadangan Data</h3>
+    <div class="field">
+      <label>URL Web App Google Apps Script (JSON)</label>
+      <input id="syncScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"/>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="pullFromAppsScript()">Tarik Data Santri &amp; Guru</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;"/>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline" style="flex:1;" onclick="exportBackupJson()">Unduh Backup JSON</button>
+      <label class="btn btn-outline" style="flex:1;justify-content:center;margin:0;cursor:pointer;">
+        Pulihkan JSON<input type="file" accept=".json" style="display:none;" onchange="importBackupJson(this.files[0])"/>
+      </label>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="closeModal('modalSync')">Tutup</button>
+  </div>
+</div>
+
+<script>
+const HALAQAH_LEVELS = [
+  { id: "JUZ_30", name: "Halaqah Juz 30", cat: "HAFALAN" },
+  { id: "JUZ_1", name: "Halaqah Juz 1", cat: "HAFALAN" },
+  { id: "JUZ_29", name: "Halaqah Juz 29", cat: "HAFALAN" },
+  { id: "DUA_JUZ", name: "Halaqah 2 Juz", cat: "HAFALAN" },
+  { id: "TIGA_JUZ", name: "Halaqah 3 Juz", cat: "HAFALAN" },
+  { id: "TIGA_JUZ_PLUS", name: "Halaqah 3 Juz+", cat: "HAFALAN" },
+  { id: "TILAWAH", name: "Halaqah Tilawah", cat: "TILAWAH" },
+  { id: "KALIGRAFI_ARAB", name: "Halaqah Kaligrafi & Bahasa Arab", cat: "KALIGRAFI" }
+];
+
+const STORAGE_KEY = "baitul_quran_html_v1";
+
+function defaultState() {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    profile: {
+      nama: "Rumah Tahfizh Baitul Qur'an",
+      alamat: "Jorong Baringin, Nagari Pitalah, Kecamatan Batipuh, Kabupaten Tanah Datar, Provinsi Sumatera Barat",
+      pimpinan: "Ustadz Ahmad Fauzi, Lc.",
+      telp: "0812-7500-2025",
+      moto: "Membentuk Generasi Qur'ani, Berakhlak Mulia, dan Cinta Al-Qur'an",
+      visi: "Menjadi pusat pendidikan Al-Qur'an unggulan di Nagari Pitalah yang melahirkan para penghafal Al-Qur'an mutqin dan beradab Islami.",
+      misi: "1. Menyelenggarakan pembinaan tahfizh berjenjang dari Juz 30 hingga 3 Juz+.\n2. Membina kefasihan tilawah sesuai kaidah tajwid.\n3. Mengembangkan keterampilan kaligrafi dan Bahasa Arab.\n4. Menanamkan adab dan akhlak Qur'ani.",
+      appsScriptUrl: "",
+      formSantriUrl: "",
+      formGuruUrl: ""
+    },
+    guru: [
+      { id: 1, nig: "BQ-G-001", nama: "Ustadz Ahmad Fauzi, Lc.", dob: "14-05-1990", wa: "081275001101", halaqah: "JUZ_30", foto: "" },
+      { id: 2, nig: "BQ-G-002", nama: "Ustadzah Siti Rahmah, S.Pd.I", dob: "22-08-1994", wa: "081275001102", halaqah: "TILAWAH", foto: "" },
+      { id: 3, nig: "BQ-G-003", nama: "Ustadz Muhammad Ilham", dob: "03-11-1996", wa: "081275001103", halaqah: "KALIGRAFI_ARAB", foto: "" }
+    ],
+    santri: [
+      { id: 1, nis: "BQ-S-001", nama: "Muhammad Al-Fatih", dob: "12-03-2014", halaqah: "JUZ_30", wali: "Bpk. Hendra Putra", wa: "081374002201", foto: "" },
+      { id: 2, nis: "BQ-S-002", nama: "Aisyah Humaira", dob: "25-07-2013", halaqah: "JUZ_1", wali: "Ibu Ratna Sari", wa: "081374002202", foto: "" },
+      { id: 3, nis: "BQ-S-003", nama: "Zaidan Mubarak", dob: "09-01-2012", halaqah: "JUZ_29", wali: "Bpk. Syafrizal", wa: "081374002203", foto: "" },
+      { id: 4, nis: "BQ-S-004", nama: "Rayyan Ramadhan", dob: "29-06-2015", halaqah: "TILAWAH", wali: "Ibu Melati", wa: "081374002207", foto: "" },
+      { id: 5, nis: "BQ-S-005", nama: "Nayla Salsabila", dob: "17-10-2013", halaqah: "KALIGRAFI_ARAB", wali: "Bpk. Darmawan", wa: "081374002208", foto: "" }
+    ],
+    evaluations: [
+      { date: today, month: today.slice(0,7), halaqah: "JUZ_30", santriId: 1, guruId: 1, status: "Hadir", surat: "An-Naba'", ayat: "1-25", indikator: "Lancar Sekali", catatan: "Lanjut", tilawah: "", kaligrafi: "", adab: "Baik" }
+    ]
+  };
+}
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
+let dashTab = "santri";
+let dashHalaqah = "";
+let absensiHalaqah = "JUZ_30";
+let activeGuruId = 1;
+
+function persist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function initials(name) {
+  return (name || "BQ").split(" ").filter(Boolean).slice(0,2).map(s => s[0].toUpperCase()).join("");
+}
+
+function halaqahInfo(id) {
+  return HALAQAH_LEVELS.find(h => h.id === id) || HALAQAH_LEVELS[0];
+}
+
+// Deterministic visual barcode renderer (Code-style bars + human-readable birth date)
+function renderBarcodeHtml(code) {
+  const val = (code || "01-01-2012").trim();
+  const id = "bc_" + Math.random().toString(36).slice(2, 9);
+  setTimeout(() => {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#141414";
+    let x = 10;
+    const drawBars = (bits) => {
+      for (const b of bits) {
+        if (b === "1") ctx.fillRect(x, 4, 2, h - 20);
+        x += 2;
+      }
+    };
+    drawBars("110100101");
+    for (let i = 0; i < val.length; i++) {
+      const c = val.charCodeAt(i);
+      const bin = ((c * 13 + i * 7) % 256).toString(2).padStart(8, "0");
+      drawBars(bin + "01");
+      if (x > w - 26) break;
+    }
+    drawBars("110011011");
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(val, w / 2, h - 4);
+  }, 0);
+  return `<div class="barcode-box"><canvas id="${id}" width="220" height="48"></canvas></div>`;
+}
+
+function drawQrCode(canvasId, text) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, size, size);
+  const grid = 21;
+  const cell = Math.floor((size - 16) / grid);
+  const offset = Math.floor((size - cell * grid) / 2);
+  const finder = (r, c) => {
+    for (let dr = 0; dr < 7; dr++) for (let dc = 0; dc < 7; dc++) {
+      const dark = dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+      ctx.fillStyle = dark ? "#141414" : "#FFFFFF";
+      ctx.fillRect(offset + (c + dc) * cell, offset + (r + dr) * cell, cell, cell);
+    }
+  };
+  let hash = 7;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  for (let r = 0; r < grid; r++) {
+    for (let c = 0; c < grid; c++) {
+      if ((r < 8 && c < 8) || (r < 8 && c >= grid - 8) || (r >= grid - 8 && c < 8)) continue;
+      const bit = ((hash ^ (r * 131 + c * 97) ^ text.charCodeAt((r * grid + c) % text.length)) & 1) === 1;
+      if (bit) {
+        ctx.fillStyle = "#141414";
+        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+      }
+    }
+  }
+  finder(0, 0); finder(0, grid - 7); finder(grid - 7, 0);
+}
+
+function goPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (name === "profil") renderProfil();
+  if (name === "dashboard") renderDashboard();
+  if (name === "sheet") renderSheetPage();
+  if (name === "absensi") renderAbsensi();
+  if (name === "rapor") renderRapor();
+}
+
+function renderProfil() {
+  const p = state.profile;
+  document.getElementById("topbarTitle").textContent = p.nama;
+  document.getElementById("pNama").textContent = p.nama;
+  document.getElementById("pAlamat").textContent = p.alamat;
+  document.getElementById("pPimpinan").textContent = p.pimpinan;
+  document.getElementById("pTelp").textContent = p.telp;
+  document.getElementById("pMoto").textContent = p.moto;
+  document.getElementById("pVisi").textContent = p.visi;
+  document.getElementById("pMisi").textContent = p.misi;
+  document.getElementById("kpiSantri").textContent = state.santri.length;
+  document.getElementById("kpiGuru").textContent = state.guru.length;
+  drawQrCode("profilQrCanvas", `${p.nama}|${p.alamat}|${p.telp}`);
+}
+
+function openProfileModal() {
+  const p = state.profile;
+  document.getElementById("epNama").value = p.nama;
+  document.getElementById("epAlamat").value = p.alamat;
+  document.getElementById("epPimpinan").value = p.pimpinan;
+  document.getElementById("epTelp").value = p.telp;
+  document.getElementById("epMoto").value = p.moto;
+  document.getElementById("epVisi").value = p.visi;
+  document.getElementById("epMisi").value = p.misi;
+  document.getElementById("modalProfil").classList.add("open");
+}
+
+function saveProfile() {
+  state.profile.nama = document.getElementById("epNama").value.trim() || state.profile.nama;
+  state.profile.alamat = document.getElementById("epAlamat").value.trim();
+  state.profile.pimpinan = document.getElementById("epPimpinan").value.trim();
+  state.profile.telp = document.getElementById("epTelp").value.trim();
+  state.profile.moto = document.getElementById("epMoto").value.trim();
+  state.profile.visi = document.getElementById("epVisi").value.trim();
+  state.profile.misi = document.getElementById("epMisi").value.trim();
+  persist();
+  closeModal("modalProfil");
+  renderProfil();
+  toast("Profil lembaga diperbarui");
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function setDashTab(tab) {
+  dashTab = tab;
+  document.getElementById("tabBtnSantri").classList.toggle("active", tab === "santri");
+  document.getElementById("tabBtnGuru").classList.toggle("active", tab === "guru");
+  renderDashboard();
+}
+
+function saveFormLinksHtml() {
+  state.profile.formSantriUrl = (document.getElementById("htmlFormSantriUrl").value || "").trim();
+  state.profile.formGuruUrl = (document.getElementById("htmlFormGuruUrl").value || "").trim();
+  persist();
+  toast("Link formulir data santri & guru disimpan");
+}
+
+function openFormLinkHtml(kind) {
+  const url = (kind === "santri" ? state.profile.formSantriUrl : state.profile.formGuruUrl) || "";
+  if (!url.trim()) return toast("Link formulir belum ditempel");
+  window.open(url.startsWith("http") ? url : "https://" + url, "_blank");
+}
+
+function copyFormLinkHtml(kind) {
+  const url = (kind === "santri" ? state.profile.formSantriUrl : state.profile.formGuruUrl) || "";
+  if (!url.trim()) return toast("Link formulir belum ditempel");
+  navigator.clipboard?.writeText(url);
+  toast("Link disalin ke clipboard");
+}
+
+function renderDashboard() {
+  const sUrlEl = document.getElementById("htmlFormSantriUrl");
+  const gUrlEl = document.getElementById("htmlFormGuruUrl");
+  if (sUrlEl && document.activeElement !== sUrlEl) sUrlEl.value = state.profile.formSantriUrl || "";
+  if (gUrlEl && document.activeElement !== gUrlEl) gUrlEl.value = state.profile.formGuruUrl || "";
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  const chips = document.getElementById("dashHalaqahChips");
+  chips.innerHTML = `<button class="chip ${dashHalaqah === '' ? 'active' : ''}" onclick="dashHalaqah='';renderDashboard()">Semua</button>` +
+    HALAQAH_LEVELS.map(h => `<button class="chip ${dashHalaqah === h.id ? 'active' : ''}" onclick="dashHalaqah='${h.id}';renderDashboard()">${h.name.replace('Halaqah ', '')}</button>`).join("");
+
+  const box = document.getElementById("dashListContainer");
+  if (dashTab === "santri") {
+    const list = state.santri.filter(s => {
+      const mH = !dashHalaqah || s.halaqah === dashHalaqah;
+      const mQ = !q || s.nama.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q) || s.wali.toLowerCase().includes(q) || s.dob.includes(q);
+      return mH && mQ;
+    });
+    box.innerHTML = list.length ? list.map(s => `
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="avatar">${s.foto ? `<img src="${s.foto}"/>` : initials(s.nama)}</div>
+          <div style="flex:1;">
+            <strong>${s.nama}</strong>
+            <div style="font-size:12px;color:var(--primary);font-weight:700;">${s.nis} • ${halaqahInfo(s.halaqah).name}</div>
+            <div style="font-size:12px;color:var(--muted);">Wali: ${s.wali} (${s.wa})</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-outline btn-sm" onclick="openSantriModal(${s.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSantri(${s.id})">Hapus</button>
+          </div>
+        </div>
+        ${renderBarcodeHtml(s.dob)}
+      </div>
+    `).join("") : `<div class="card">Tidak ada data santri.</div>`;
+  } else {
+    const list = state.guru.filter(g => {
+      const mH = !dashHalaqah || g.halaqah === dashHalaqah;
+      const mQ = !q || g.nama.toLowerCase().includes(q) || g.nig.toLowerCase().includes(q) || g.dob.includes(q);
+      return mH && mQ;
+    });
+    box.innerHTML = list.length ? list.map(g => `
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="avatar">${g.foto ? `<img src="${g.foto}"/>` : initials(g.nama)}</div>
+          <div style="flex:1;">
+            <strong>${g.nama}</strong>
+            <div style="font-size:12px;color:var(--primary);font-weight:700;">${g.nig} • ${halaqahInfo(g.halaqah).name}</div>
+            <div style="font-size:12px;color:var(--muted);">WA: ${g.wa} • Lahir: ${g.dob}</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-outline btn-sm" onclick="openGuruModal(${g.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteGuru(${g.id})">Hapus</button>
+          </div>
+        </div>
+        ${renderBarcodeHtml(g.dob)}
+      </div>
+    `).join("") : `<div class="card">Tidak ada data guru.</div>`;
+  }
+}
+
+function fillHalaqahSelect(selectId, selected) {
+  document.getElementById(selectId).innerHTML = HALAQAH_LEVELS.map(h =>
+    `<option value="${h.id}" ${h.id === selected ? "selected" : ""}>${h.name}</option>`
+  ).join("");
+}
+
+function readFileDataUrl(fileInput, cb) {
+  const f = fileInput.files && fileInput.files[0];
+  if (!f) { cb(""); return; }
+  const r = new FileReader();
+  r.onload = () => cb(r.result || "");
+  r.readAsDataURL(f);
+}
+
+function openSantriModal(id) {
+  const s = state.santri.find(x => x.id === id);
+  document.getElementById("msTitle").textContent = s ? "Edit Santri" : "Tambah Santri";
+  document.getElementById("msId").value = s ? s.id : "";
+  document.getElementById("msNis").value = s ? s.nis : "BQ-S-" + Math.floor(100 + Math.random()*900);
+  document.getElementById("msNama").value = s ? s.nama : "";
+  document.getElementById("msDob").value = s ? s.dob : "01-01-2014";
+  document.getElementById("msWali").value = s ? s.wali : "";
+  document.getElementById("msWa").value = s ? s.wa : "";
+  fillHalaqahSelect("msHalaqah", s ? s.halaqah : "JUZ_30");
+  document.getElementById("modalSantri").classList.add("open");
+}
+
+function saveSantri() {
+  const id = Number(document.getElementById("msId").value);
+  const existing = state.santri.find(x => x.id === id);
+  readFileDataUrl(document.getElementById("msFoto"), (fotoData) => {
+    const obj = {
+      id: id || Date.now(),
+      nis: document.getElementById("msNis").value.trim(),
+      nama: document.getElementById("msNama").value.trim(),
+      dob: document.getElementById("msDob").value.trim(),
+      halaqah: document.getElementById("msHalaqah").value,
+      wali: document.getElementById("msWali").value.trim(),
+      wa: document.getElementById("msWa").value.trim(),
+      foto: fotoData || (existing ? existing.foto : "")
+    };
+    if (!obj.nama) return toast("Nama santri wajib diisi");
+    if (existing) Object.assign(existing, obj); else state.santri.push(obj);
+    persist();
+    closeModal("modalSantri");
+    renderDashboard();
+    toast("Data santri disimpan");
+  });
+}
+
+function deleteSantri(id) {
+  state.santri = state.santri.filter(x => x.id !== id);
+  persist();
+  renderDashboard();
+  toast("Santri dihapus");
+}
+
+function openGuruModal(id) {
+  const g = state.guru.find(x => x.id === id);
+  document.getElementById("mgTitle").textContent = g ? "Edit Guru" : "Tambah Guru";
+  document.getElementById("mgId").value = g ? g.id : "";
+  document.getElementById("mgNig").value = g ? g.nig : "BQ-G-" + Math.floor(10 + Math.random()*90);
+  document.getElementById("mgNama").value = g ? g.nama : "";
+  document.getElementById("mgDob").value = g ? g.dob : "10-05-1995";
+  document.getElementById("mgWa").value = g ? g.wa : "";
+  fillHalaqahSelect("mgHalaqah", g ? g.halaqah : "JUZ_30");
+  document.getElementById("modalGuru").classList.add("open");
+}
+
+function saveGuru() {
+  const id = Number(document.getElementById("mgId").value);
+  const existing = state.guru.find(x => x.id === id);
+  readFileDataUrl(document.getElementById("mgFoto"), (fotoData) => {
+    const obj = {
+      id: id || Date.now(),
+      nig: document.getElementById("mgNig").value.trim(),
+      nama: document.getElementById("mgNama").value.trim(),
+      dob: document.getElementById("mgDob").value.trim(),
+      wa: document.getElementById("mgWa").value.trim(),
+      halaqah: document.getElementById("mgHalaqah").value,
+      foto: fotoData || (existing ? existing.foto : "")
+    };
+    if (!obj.nama) return toast("Nama guru wajib diisi");
+    if (existing) Object.assign(existing, obj); else state.guru.push(obj);
+    persist();
+    closeModal("modalGuru");
+    renderDashboard();
+    toast("Data guru disimpan");
+  });
+}
+
+function deleteGuru(id) {
+  state.guru = state.guru.filter(x => x.id !== id);
+  persist();
+  renderDashboard();
+  toast("Guru dihapus");
+}
+
+function kopHtml(title) {
+  const p = state.profile;
+  return `
+    <div style="width:52px;height:52px;border-radius:50%;border:2px solid #1E1B18;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:10px;text-align:center;flex-shrink:0;background:#fff;">BQ</div>
+    <div>
+      <div style="font-weight:800;font-size:16px;">${p.nama.toUpperCase()}</div>
+      <div style="font-size:12px;color:var(--muted);">${p.alamat}</div>
+      <div style="font-size:12px;color:var(--primary-dark);font-weight:700;margin-top:2px;">${title}</div>
+    </div>
+  `;
+}
+
+function renderSheetPage() {
+  document.getElementById("sheetKop").innerHTML = kopHtml("SHEET TERPADU DATA GURU & SANTRI");
+  document.getElementById("sheetTimestamp").textContent = "Stempel Waktu Otomatis: " + new Date().toLocaleString("id-ID") + " WIB";
+  document.getElementById("sheetGuruTable").innerHTML = `<table>
+    <tr><th>No</th><th>NIG</th><th>Nama Guru</th><th>Tgl Lahir</th><th>No. WA</th><th>Halaqah</th></tr>
+    ${state.guru.map((g,i)=>`<tr><td>${i+1}</td><td>${g.nig}</td><td>${g.nama}</td><td>${g.dob}</td><td>${g.wa}</td><td>${halaqahInfo(g.halaqah).name}</td></tr>`).join("")}
+  </table>`;
+  document.getElementById("sheetSantriTable").innerHTML = `<table>
+    <tr><th>No</th><th>NIS</th><th>Nama Santri</th><th>Tgl Lahir</th><th>Halaqah</th><th>Wali &amp; WA</th></tr>
+    ${state.santri.map((s,i)=>`<tr><td>${i+1}</td><td>${s.nis}</td><td>${s.nama}</td><td>${s.dob}</td><td>${halaqahInfo(s.halaqah).name}</td><td>${s.wali} (${s.wa})</td></tr>`).join("")}
+  </table>`;
+
+  const sel = document.getElementById("recapHalaqahSelect");
+  if (!sel.options.length) fillHalaqahSelect("recapHalaqahSelect", "JUZ_30");
+  const hId = sel.value || "JUZ_30";
+  const month = new Date().toISOString().slice(0,7);
+  const santriH = state.santri.filter(s => s.halaqah === hId);
+  document.getElementById("sheetRecapTable").innerHTML = `<table>
+    <tr><th>No</th><th>Nama Santri</th><th>H / S / I / A</th><th>Capaian Terakhir</th><th>Adab</th></tr>
+    ${santriH.map((s,i) => {
+      const evs = state.evaluations.filter(e => e.santriId === s.id && e.month === month && e.halaqah === hId);
+      const h = evs.filter(e=>e.status==="Hadir").length;
+      const sk = evs.filter(e=>e.status==="Sakit").length;
+      const iz = evs.filter(e=>e.status==="Izin").length;
+      const al = evs.filter(e=>e.status==="Alpa").length;
+      const last = evs[evs.length - 1];
+      const cap = last ? (last.surat ? `${last.surat} (${last.ayat}) • ${last.indikator}` : (last.tilawah || last.kaligrafi || "-")) : "Belum ada";
+      return `<tr><td>${i+1}</td><td>${s.nama}</td><td>${h}/${sk}/${iz}/${al}</td><td>${cap}</td><td>${last ? last.adab : "-"}</td></tr>`;
+    }).join("")}
+  </table>`;
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function exportSheetCsv() {
+  const rows = [
+    [state.profile.nama],
+    [state.profile.alamat],
+    ["Stempel Waktu", new Date().toLocaleString("id-ID")],
+    [],
+    ["DATA GURU"],
+    ["No", "NIG", "Nama", "Tanggal Lahir", "No WA", "Halaqah"],
+    ...state.guru.map((g,i)=>[i+1, g.nig, g.nama, g.dob, g.wa, halaqahInfo(g.halaqah).name]),
+    [],
+    ["DATA SANTRI"],
+    ["No", "NIS", "Nama", "Tanggal Lahir", "Halaqah", "Wali", "No WA"],
+    ...state.santri.map((s,i)=>[i+1, s.nis, s.nama, s.dob, halaqahInfo(s.halaqah).name, s.wali, s.wa])
+  ];
+  downloadCsv("Sheet_Terpadu_Baitul_Quran.csv", rows);
+}
+
+function renderAbsensi() {
+  document.getElementById("absensiHalaqahChips").innerHTML = HALAQAH_LEVELS.map(h =>
+    `<button class="chip ${absensiHalaqah === h.id ? 'active' : ''}" onclick="absensiHalaqah='${h.id}';renderAbsensi()">${h.name}</button>`
+  ).join("");
+
+  const guru = state.guru.find(g => g.id === activeGuruId) || state.guru[0];
+  document.getElementById("activeGuruCard").innerHTML = guru ? `
+    <div style="font-size:11px;font-weight:800;color:var(--primary);margin-bottom:8px;">GURU PENANGGUNG JAWAB BERTUGAS</div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div class="avatar">${guru.foto ? `<img src="${guru.foto}"/>` : initials(guru.nama)}</div>
+      <div>
+        <strong>${guru.nama}</strong>
+        <div style="font-size:12px;color:var(--primary);">${guru.nig} • WA: ${guru.wa}</div>
+        <div style="font-size:12px;color:var(--muted);">Tgl Lahir: ${guru.dob}</div>
+      </div>
+    </div>
+    ${renderBarcodeHtml(guru.dob)}
+  ` : "Belum ada guru terdaftar.";
+
+  const today = new Date().toISOString().slice(0, 10);
+  const info = halaqahInfo(absensiHalaqah);
+  const santriList = state.santri.filter(s => s.halaqah === absensiHalaqah);
+  const listEl = document.getElementById("absensiSantriList");
+  listEl.innerHTML = santriList.length ? santriList.map(s => {
+    const ev = state.evaluations.find(e => e.date === today && e.halaqah === absensiHalaqah && e.santriId === s.id) || {
+      status: "Hadir", surat: "", ayat: "", indikator: "Lancar", catatan: "Lanjut", tilawah: "Bisa", kaligrafi: "Bisa", adab: "Baik"
+    };
+    const sid = s.id;
+    return `
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+          <div class="avatar">${s.foto ? `<img src="${s.foto}"/>` : initials(s.nama)}</div>
+          <div>
+            <strong>${s.nama}</strong>
+            <div style="font-size:12px;color:var(--muted);">${s.nis} • Lahir: ${s.dob}</div>
+          </div>
+        </div>
+        ${renderBarcodeHtml(s.dob)}
+        <div style="margin-top:10px;">
+          <label>Status Kehadiran</label>
+          <select id="st_${sid}">
+            ${["Hadir","Sakit","Izin","Alpa"].map(v=>`<option ${ev.status===v?"selected":""}>${v}</option>`).join("")}
+          </select>
+        </div>
+        ${info.cat === "HAFALAN" ? `
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Setor Surat</label><input id="su_${sid}" value="${ev.surat||""}" placeholder="An-Naba'"/></div>
+            <div><label>Ayat</label><input id="ay_${sid}" value="${ev.ayat||""}" placeholder="1-20"/></div>
+            <div><label>Indikator Kelancaran</label><select id="in_${sid}">
+              ${["Tidak Lancar","Lancar","Lancar Sekali"].map(v=>`<option ${ev.indikator===v?"selected":""}>${v}</option>`).join("")}
+            </select></div>
+            <div><label>Catatan</label><select id="ca_${sid}">
+              ${["Ulang/Hafal Lagi","Lancarkan","Lanjut"].map(v=>`<option ${ev.catatan===v?"selected":""}>${v}</option>`).join("")}
+            </select></div>
+          </div>
+        ` : info.cat === "TILAWAH" ? `
+          <div style="margin-top:8px;"><label>Capaian Tilawah</label><select id="ti_${sid}">
+            ${["Tidak Bisa","Kurang Bisa","Bisa","Pandai"].map(v=>`<option ${ev.tilawah===v?"selected":""}>${v}</option>`).join("")}
+          </select></div>
+        ` : `
+          <div style="margin-top:8px;"><label>Capaian Kaligrafi &amp; Bahasa Arab</label><select id="ka_${sid}">
+            ${["Kurang","Bisa","Sangat Bisa"].map(v=>`<option ${ev.kaligrafi===v?"selected":""}>${v}</option>`).join("")}
+          </select></div>
+        `}
+        <div style="margin-top:8px;"><label>Adab / Akhlak</label><select id="ad_${sid}">
+          ${["Tidak Baik","Kurang Baik","Baik"].map(v=>`<option ${ev.adab===v?"selected":""}>${v}</option>`).join("")}
+        </select></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="saveEval(${sid})">Simpan Absensi &amp; Evaluasi</button>
+      </div>
+    `;
+  }).join("") : `<div class="card">Belum ada santri di ${info.name}.</div>`;
+}
+
+function verifyGuruCode() {
+  const code = (document.getElementById("guruBarcodeInput").value || "").trim().toLowerCase();
+  const g = state.guru.find(x => x.dob.toLowerCase() === code || x.nig.toLowerCase() === code);
+  if (!g) return toast("Barcode guru tidak ditemukan");
+  activeGuruId = g.id;
+  renderAbsensi();
+  toast("Verifikasi berhasil: " + g.nama);
+}
+
+function openGuruPickerModal() {
+  document.getElementById("guruPickerList").innerHTML = state.guru.map(g => `
+    <div class="card" style="cursor:pointer;margin-bottom:8px;" onclick="activeGuruId=${g.id};closeModal('modalGuruPicker');renderAbsensi();toast('Guru aktif: ${g.nama}')">
+      <strong>${g.nama}</strong> <span style="font-size:12px;color:var(--primary);">(${g.nig} • ${g.dob})</span>
+    </div>
+  `).join("");
+  document.getElementById("modalGuruPicker").classList.add("open");
+}
+
+function saveEval(santriId) {
+  const today = new Date().toISOString().slice(0, 10);
+  const month = today.slice(0, 7);
+  const info = halaqahInfo(absensiHalaqah);
+  const payload = {
+    date: today,
+    month,
+    halaqah: absensiHalaqah,
+    santriId,
+    guruId: activeGuruId,
+    status: document.getElementById("st_" + santriId).value,
+    surat: info.cat === "HAFALAN" ? document.getElementById("su_" + santriId).value.trim() : "",
+    ayat: info.cat === "HAFALAN" ? document.getElementById("ay_" + santriId).value.trim() : "",
+    indikator: info.cat === "HAFALAN" ? document.getElementById("in_" + santriId).value : "",
+    catatan: info.cat === "HAFALAN" ? document.getElementById("ca_" + santriId).value : "",
+    tilawah: info.cat === "TILAWAH" ? document.getElementById("ti_" + santriId).value : "",
+    kaligrafi: info.cat === "KALIGRAFI" ? document.getElementById("ka_" + santriId).value : "",
+    adab: document.getElementById("ad_" + santriId).value
+  };
+  const idx = state.evaluations.findIndex(e => e.date === today && e.halaqah === absensiHalaqah && e.santriId === santriId);
+  if (idx >= 0) state.evaluations[idx] = payload; else state.evaluations.push(payload);
+  persist();
+  toast("Evaluasi tersimpan ke Rekap Bulanan");
+}
+
+function renderRapor() {
+  const sel = document.getElementById("raporSantriSelect");
+  const prev = sel.value;
+  sel.innerHTML = state.santri.map(s => `<option value="${s.id}">${s.nama} (${s.nis})</option>`).join("");
+  if (prev && state.santri.some(s => String(s.id) === prev)) sel.value = prev;
+  const s = state.santri.find(x => String(x.id) === sel.value) || state.santri[0];
+  const docEl = document.getElementById("raporDocument");
+  if (!s) { docEl.innerHTML = `<div class="card">Belum ada data santri.</div>`; return; }
+  const monthsCount = Number(document.getElementById("raporPeriodSelect").value || 1);
+  const evs = state.evaluations.filter(e => e.santriId === s.id);
+  const h = evs.filter(e=>e.status==="Hadir").length;
+  const sk = evs.filter(e=>e.status==="Sakit").length;
+  const iz = evs.filter(e=>e.status==="Izin").length;
+  const al = evs.filter(e=>e.status==="Alpa").length;
+  const guru = state.guru.find(g => g.halaqah === s.halaqah) || state.guru[0];
+  const setoran = evs.filter(e=>e.surat).map(e=>`${e.date}: ${e.surat} Ayat ${e.ayat} (${e.indikator})`);
+
+  docEl.innerHTML = `
+    <div class="card">
+      <div class="kop-surat">${kopHtml("RAPOR SANTRI • PERIODE " + (monthsCount === 1 ? "BULANAN (1 BULAN)" : "SEMESTER (6 BULAN)"))}</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+        <div class="avatar" style="width:60px;height:60px;">${s.foto ? `<img src="${s.foto}"/>` : initials(s.nama)}</div>
+        <div>
+          <strong>${s.nama}</strong>
+          <div style="font-size:12px;">NIS: ${s.nis} • Lahir: ${s.dob}</div>
+          <div style="font-size:12px;color:var(--primary);font-weight:700;">${halaqahInfo(s.halaqah).name}</div>
+          <div style="font-size:12px;color:var(--muted);">Wali: ${s.wali} (${s.wa})</div>
+        </div>
+      </div>
+      ${renderBarcodeHtml(s.dob)}
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="kpi"><div class="num">${h}</div><div class="lbl">Hadir</div></div>
+        <div class="kpi"><div class="num" style="color:var(--sakit);">${sk}</div><div class="lbl">Sakit</div></div>
+        <div class="kpi"><div class="num" style="color:var(--izin);">${iz}</div><div class="lbl">Izin</div></div>
+        <div class="kpi"><div class="num" style="color:var(--alpa);">${al}</div><div class="lbl">Alpa</div></div>
+      </div>
+      <h4 style="margin-bottom:6px;">Akumulasi Setoran Hafalan &amp; Evaluasi</h4>
+      ${setoran.length ? `<ul>${setoran.map(x=>`<li>${x}</li>`).join("")}</ul>` : `<p style="font-size:13px;color:var(--muted);">Belum ada setoran tercatat.</p>`}
+      <div class="sig-grid">
+        <div class="sig-box">Guru Halaqah<div class="sig-line"></div><strong>${guru ? guru.nama : "Guru"}</strong></div>
+        <div class="sig-box">Pimpinan<div class="sig-line"></div><strong>${state.profile.pimpinan}</strong></div>
+        <div class="sig-box">Orang Tua / Wali<div class="sig-line"></div><strong>${s.wali}</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function exportRaporCsv() {
+  const s = state.santri.find(x => String(x.id) === document.getElementById("raporSantriSelect").value) || state.santri[0];
+  if (!s) return;
+  const evs = state.evaluations.filter(e => e.santriId === s.id);
+  downloadCsv(`Rapor_${s.nama.replace(/\s+/g,"_")}.csv`, [
+    [state.profile.nama],
+    ["Nama Santri", s.nama, "NIS", s.nis, "Halaqah", halaqahInfo(s.halaqah).name],
+    ["Tanggal", "Status", "Surat", "Ayat", "Indikator", "Catatan", "Tilawah", "Kaligrafi", "Adab"],
+    ...evs.map(e => [e.date, e.status, e.surat, e.ayat, e.indikator, e.catatan, e.tilawah, e.kaligrafi, e.adab])
+  ]);
+}
+
+function openSyncModal() {
+  document.getElementById("syncScriptUrl").value = state.profile.appsScriptUrl || "";
+  document.getElementById("modalSync").classList.add("open");
+}
+
+async function pullFromAppsScript() {
+  const url = document.getElementById("syncScriptUrl").value.trim();
+  if (!url.startsWith("https://")) return toast("URL Apps Script harus diawali https://");
+  state.profile.appsScriptUrl = url;
+  persist();
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    const santriRows = Array.isArray(json) ? json : (json.santri || json.data || []);
+    const guruRows = json.guru || [];
+    santriRows.forEach((r, i) => {
+      if (!r.nama) return;
+      state.santri.push({
+        id: Date.now() + i,
+        nis: r.nis || `BQ-S-${200+i}`,
+        nama: r.nama,
+        dob: r.tanggal_lahir || r.tanggalLahir || "01-01-2013",
+        halaqah: "JUZ_30",
+        wali: r.nama_wali || r.wali || "Wali",
+        wa: r.no_wa || r.noWa || "",
+        foto: ""
+      });
+    });
+    guruRows.forEach((r, i) => {
+      if (!r.nama) return;
+      state.guru.push({
+        id: Date.now() + 500 + i,
+        nig: r.nig || `BQ-G-${200+i}`,
+        nama: r.nama,
+        dob: r.tanggal_lahir || r.tanggalLahir || "01-01-1990",
+        wa: r.no_wa || r.noWa || "",
+        halaqah: "JUZ_30",
+        foto: ""
+      });
+    });
+    persist();
+    closeModal("modalSync");
+    renderDashboard();
+    toast("Sinkronisasi Google Apps Script berhasil!");
+  } catch (e) {
+    toast("Gagal menarik data: " + e.message);
+  }
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Backup_Baitul_Quran.json";
+  a.click();
+}
+
+function importBackupJson(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state = JSON.parse(r.result);
+      persist();
+      closeModal("modalSync");
+      renderProfil();
+      toast("Cadangan JSON dipulihkan");
+    } catch (e) {
+      toast("File JSON tidak valid");
+    }
+  };
+  r.readAsText(file);
+}
+
+renderProfil();
+</script>
+</body>
+</html>

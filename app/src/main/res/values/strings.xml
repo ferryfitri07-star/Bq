@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Baitul Qur\'an</string>
+    <string name="app_full_title">Pencatatan Data Santri, Guru &amp; Absensi Baitul Qur\'an</string>
+    <string name="institution_name">Rumah Tahfizh Baitul Qur\'an</string>
+    <string name="institution_address">Jorong Baringin, Nagari Pitalah, Kecamatan Batipuh, Kabupaten Tanah Datar, Provinsi Sumatera Barat</string>
+    <string name="nav_profil">Profil</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_sheet">Sheet</string>
+    <string name="nav_absensi">Absensi</string>
+    <string name="nav_rapor">Rapor</string>
+    <string name="action_edit_profile">Edit Profil</string>
+    <string name="action_backup_drive">Backup Google Drive</string>
+    <string name="action_sync_sheets">Sinkronisasi Google Sheets</string>
+    <string name="action_export_pdf">Cetak / Simpan PDF</string>
+    <string name="action_export_excel">Ekspor Excel (.xlsx)</string>
+    <string name="action_export_csv">Ekspor CSV (.csv)</string>
+</resources>

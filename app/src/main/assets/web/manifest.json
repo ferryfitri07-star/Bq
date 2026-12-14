@@ -1,0 +1,9 @@
+{
+  "name": "Baitul Qur'an — Pencatatan Santri, Guru & Absensi",
+  "short_name": "Baitul Qur'an",
+  "description": "Aplikasi Web Pencatatan Data Santri, Guru, Absensi 8 Halaqah, dan Rapor Rumah Tahfizh Baitul Qur'an",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F6F5",
+  "theme_color": "#00A859"
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Data Guru — Rumah Tahfizh Baitul Qur'an</title>
+  <style>
+    :root { --primary: #00A859; --dark: #141414; --bg: #F4F6F5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--dark); padding: 16px; }
+    .wrap { max-width: 540px; margin: 0 auto; background: #fff; border-radius: 18px; border: 1px solid #DCE3DF; overflow: hidden; }
+    .head { background: linear-gradient(135deg, #007D42, #00A859); color: #fff; padding: 20px; }
+    .head h1 { margin: 0 0 4px; font-size: 20px; }
+    .head p { margin: 0; font-size: 12.5px; opacity: 0.92; }
+    form { padding: 20px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: #5D6661; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #DCE3DF; font-size: 14px; font-family: inherit; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: #D9F5E6; color: #007D42; font-weight: 600; display: none; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>Formulir Data Guru</h1>
+      <p>Rumah Tahfizh Baitul Qur'an • Jorong Baringin, Nagari Pitalah, Tanah Datar</p>
+    </div>
+    <form id="guruForm" onsubmit="submitForm(event)">
+      <div class="field">
+        <label>NIG (kosongkan jika otomatis)</label>
+        <input id="nig" placeholder="Contoh: BQ-G-009" />
+      </div>
+      <div class="field">
+        <label>Nama Lengkap Guru *</label>
+        <input id="nama" required placeholder="Nama lengkap ustadz / ustadzah" />
+      </div>
+      <div class="field">
+        <label>Tanggal Lahir (dd-MM-yyyy) *</label>
+        <input id="dob" required placeholder="Contoh: 14-05-1990" />
+      </div>
+      <div class="field">
+        <label>Halaqah Utama yang Diampu *</label>
+        <select id="halaqah">
+          <option>Halaqah Juz 30</option>
+          <option>Halaqah Juz 1</option>
+          <option>Halaqah Juz 29</option>
+          <option>Halaqah 2 Juz</option>
+          <option>Halaqah 3 Juz</option>
+          <option>Halaqah 3 Juz+</option>
+          <option>Halaqah Tilawah</option>
+          <option>Halaqah Kaligrafi &amp; Bahasa Arab</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>No. WhatsApp Guru *</label>
+        <input id="wa" required placeholder="0812xxxxxxxx" />
+      </div>
+      <div class="field">
+        <label>Alamat</label>
+        <textarea id="alamat" rows="2" placeholder="Jorong / Nagari / Kecamatan"></textarea>
+      </div>
+      <button type="submit" id="btnSubmit">Kirim Data Guru</button>
+      <div id="statusMsg" class="msg"></div>
+    </form>
+  </div>
+  <script>
+    function submitForm(e) {
+      e.preventDefault();
+      var btn = document.getElementById("btnSubmit");
+      var msg = document.getElementById("statusMsg");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      var data = {
+        nig: document.getElementById("nig").value,
+        nama: document.getElementById("nama").value,
+        dob: document.getElementById("dob").value,
+        halaqah: document.getElementById("halaqah").value,
+        wa: document.getElementById("wa").value,
+        alamat: document.getElementById("alamat").value
+      };
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Kirim Data Guru";
+          msg.style.display = "block";
+          msg.textContent = "Data guru berhasil disimpan! NIG: " + (res.nig || "-");
+          document.getElementById("guruForm").reset();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Kirim Data Guru";
+          alert("Gagal menyimpan: " + err.message);
+        })
+        .saveGuruForm(data);
+    }
+  </script>
+</body>
+</html>

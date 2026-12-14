@@ -1,0 +1,10 @@
+{
+  "name": "Remix Baitul Qur\u0027an",
+  "description": "Aplikasi pencatatan data santri, guru, absensi harian per halaqah, evaluasi capaian, rapor PDF/Excel, backup Google Drive, dan sinkronisasi Google Apps Script untuk Rumah Tahfizh Baitul Qur\u0027an.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
